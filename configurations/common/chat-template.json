@@ -1,0 +1,52 @@
+{
+    "version": 1,
+    "useCase":"Chat",
+    "description":"This is a generic template for a chat workflow.",
+    "agentWorkflow":
+    {
+        "type":"workflow",
+        "stateType":"StateGraph",
+        "stateSchema":"", 
+        "nodes":["chat_agent","chat_message","chat_output_formatter"],
+        "startingPoint":"chat_agent",
+        "routes":[["chat_agent","chat_message"],
+                  ["chat_message", 
+                   {"chat_agent":"chat_agent",
+                    "chat_output_formatter":"chat_output_formatter"}, "chat_router"],
+                ["chat_output_formatter","END"]],
+        
+        "compilationParameters":{"checkpointer":"postgres", 
+                                 "interrupt_after":["chat_agent"],
+                                 "interrupt_before":[]},
+        "agents": [
+            {
+                "description": "Agent that answers questions",
+                "framework": "llm",
+                "bind_to_node": "chat_agent",
+                "execution_type": "local",
+
+                "model": "gpt-4o",
+                "temperature": 0.5,
+                "extra": {}
+            },
+            {
+                "description":"",
+                "framework": "custom",
+                "execution_type": "remote",
+                "bind_to_node": "chat_message",
+                                
+                "function_name": "chat_message",
+                "extra": {}
+            },
+            {
+                "description":"",
+                "framework": "custom",
+                "execution_type": "remote",
+                "bind_to_node": "chat_output_formatter",
+                                
+                "function_name": "chat_output_formatter",
+                "extra": {}
+            }
+        ]
+    }
+}

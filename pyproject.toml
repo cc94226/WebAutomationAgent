@@ -1,0 +1,97 @@
+[tool.poetry]
+name = "cf-guidewire-web-test-automation"
+version = "0.1.0"
+description = ""
+authors = ["Support <xxx@live.com>"]
+readme = "README.md"
+
+
+[tool.poetry.dependencies]
+python = ">=3.12,<3.13"
+
+azure-storage-blob = "*"
+beautifulsoup4 = "*"
+celery = "*"
+certifi = "*"
+crewai = "*"
+flask = {extras = ["async"], version = "*"}
+grandalf = "*"
+gunicorn = "*"
+httpx = {extras = ["http2"], version = "*"}
+json-log-formatter = "*"
+langchain = "*"
+langchain-core = "*"
+langchain-openai = "*"
+langgraph = "*"
+langgraph-checkpoint-sqlite = "*"
+langsmith = "*"
+logging-formatter-anticrlf = "*"
+msal = "*"
+pillow = "*"
+playwright= "*"
+psycopg = {extras = ["binary", "pool"], version = "*"}
+psycopg2-binary = "*"  # used by SQLAlchemy
+pydantic = "*"
+python-dotenv = "*"
+pyyaml = "*"
+SQLAlchemy = "*"
+swagger-ui-py = "*"
+tiktoken = "*"
+poetry-plugin-export = "^1.8.0"
+
+
+[tool.poetry.group.dev.dependencies]
+bandit = "*"
+black = "*"
+deptry = "*"
+ipython = "*"
+isort = {extras = ["requirements_deprecated_finder"], version = "*"}
+mypy = "*"
+pandas = "*"
+pre-commit = "*"
+pycodestyle = "*"
+pytest = "*"
+pytest-cov = "*"
+radon = "*"
+safety = "*"
+tox = "*"
+
+
+[tool.deptry.per_rule_ignores]
+DEP002 = ["gunicorn", "psycopg2-binary", "certifi", "grandalf", "poetry-plugin-export"]
+DEP003 = ["psycopg_pool"]
+DEP004 = ["IPython", "pandas"]
+
+
+[tool.isort]
+profile = "black"
+py_version=312
+
+
+[tool.black]
+line-length = 120
+
+
+[tool.tox]
+legacy_tox_ini = """
+    [tox]
+    min_version = 4.0
+    env_list =
+        py312
+
+    [testenv]
+    skip_install = true
+    allowlist_externals =
+        poetry
+        coverage
+    commands_pre =
+        poetry install
+    commands =
+        coverage erase
+        poetry run pytest {posargs:tests} -vv -s --cov=plugin_agent --cov-report=html
+"""
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

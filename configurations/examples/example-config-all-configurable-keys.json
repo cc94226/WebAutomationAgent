@@ -1,0 +1,107 @@
+{
+    "version": 1,
+    "useCase":"AllConfigurableKeys",
+    "description":"This is a simple workflow that routes agents based on the content of their responses.",
+    "agentWorkflow":
+    {
+        "type":"workflow",
+        "stateType":"StateGraph",
+        "stateSchema":"CustomState", 
+        "nodes":["agent1","agent2","agent3","human_feedback"],
+        "startingPoint":"agent1",
+        "routes":[["agent1","agent2"],
+                  ["agent2","human_feedback"],
+                  ["human_feedback",{
+                        "agent2":"If the feedback provided by the human needs some changes to the story",
+                        "agent3":"If the feedback provided by the human is satisfactory and no changes are needed to the story"
+                  }],
+                  ["agent3","END"]],
+        "compilationParameters":{"checkpointer":"postgres", 
+                                 "interrupt_after":[],
+                                 "interrupt_before":["human_feedback"]},
+        "agents": [
+            {   
+                "description": "agent that thinks about a topic for a story",
+                "framework": "llm",
+                "bind_to_node": "agent1",
+                "memory_buffer": 2,
+                "execution_type": "local",
+
+                "write_to": {"key": "custom_field", "if_exists": "replace"},
+
+                "model": "gpt-4o",
+                "temperature": 0.5,
+                "task": "Think of a topic for a story",
+                "extra": {}
+            },
+            {   
+                "description": "crew consisting of one agent that writes a story and another that checks if it fits the initial idea.",
+                "framework": "crewai-crew",
+                "bind_to_node": "agent2",
+                "process_type": "hierarchical",
+                "execution_type": "local",
+                "extra": {},
+
+                "read_from": {"key": "custom_field"},
+                "write_to": {"key": "custom_field", "if_exists": "replace"},
+
+                "agents": [
+                    {   
+                        "description": "agent that writes the story.",
+                        "llm": {"model":"gpt-4o", 
+                                "temperature":0.3,
+                                "extra": {}},
+                        "role": "Story Writer",
+                        "task": {"description": "Write a story based on the given topic",
+                                "expected_output": "A short and interesting story."},
+                        "backstory": "You are a professional story writer.",
+                        "allow_delegation": false,
+                        "verbose": false,
+                        "extra": {}
+                    },
+                    {   
+                        "description": "agent that checks if the story fits the initial idea.",
+                        "llm": {"model":"gpt-4o", 
+                                "temperature":0.3,
+                                "extra": {}},
+                        "role": "Story Checker",
+                        "task": {"description": "Ensure the story fits the initial idea provided",
+                                "expected_output": "Validation that the story aligns with the topic."},
+                        "backstory": "You are a professional editor.",
+                        "allow_delegation": false,
+                        "verbose": false,
+                        "extra": {}
+                    }
+                ]
+            },
+            {
+                "description":"Extract human feedback from the human.",
+                "framework": "custom",
+                "bind_to_node": "human_feedback",
+                                
+                "function_name": "human_feedback",
+                "execution_type": "local",
+                "extra": {}
+            },
+            {
+                "description": "agent that formats the story into easy-to-read text fragments instead of one block of text.",
+                "framework": "crewai-agent",
+                "bind_to_node": "agent3",
+                "execution_type": "local",
+                
+                "read_from": {"key": "custom_field"},
+
+                "llm": {"model":"gpt-4o", 
+                        "temperature":0.3,
+                        "extra": {}},
+                "role": "Story Formatter",
+                "task": {"description": "Format the story into easy-to-read text fragments",
+                        "expected_output": "Formatted story with clear paragraphs."},
+                "backstory": "You are a professional formatter.",
+                "allow_delegation": false,
+                "verbose": false,
+                "extra": {}
+            }
+        ]
+    }
+}

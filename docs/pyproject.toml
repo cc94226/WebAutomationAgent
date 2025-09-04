@@ -1,0 +1,19 @@
+[tool.poetry]
+name = "cf-guidewire-web-test-automation-docs"
+version = "1.0.0"
+description = ""
+authors = ["Support <support@live.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = ">=3.12,<3.13"
+
+mkdocs = "*"
+mkdocs-material = { extras = ["imaging"], version = "*" }
+mkdocs-autorefs = "*"
+mkdocs-exclude = "*"
+mkdocs-minify-plugin = "*"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

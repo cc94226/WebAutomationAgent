@@ -1,0 +1,58 @@
+{
+    "version": 1,
+    "useCase":"CustomRouter",
+    "description":"This is a simple workflow that routes agents based on the content of their responses.",
+    "agentWorkflow":
+    {
+        "type":"workflow",
+        "stateType":"StateGraph",
+        "stateSchema":"CustomRoutingState", 
+        "nodes":["agent1","agent2","agent3"],
+        "startingPoint":"agent1",
+        "routes":[["agent1", 
+                   {"agent2":"agent2",
+                    "agent3":"agent3"}, "custom_decision_funcion"],
+                  ["agent2","agent3"],
+                  ["agent3","END"]],
+        "compilationParameters":{"checkpointer":"postgres", 
+                                 "interrupt_after":[],
+                                 "interrupt_before":[]},
+        "agents": [
+            {
+                "description": "return just 'agent2' ",
+                "framework": "llm",
+                "bind_to_node": "agent1",
+                "execution_type": "local",
+
+                "write_to": {"key": "next_node", "if_exists": "replace"},
+
+                "model": "gpt-4o",
+                "temperature": 0.5,
+                "task": "return just 'agent2' ",
+                "extra": {}
+            },
+            {
+                "description": "agent that tells jokes about cars",
+                "framework": "llm",
+                "bind_to_node": "agent2",
+                "execution_type": "local",
+
+                "model": "gpt-4o",
+                "temperature": 0.5,
+                "task": "Tell me a joke about cars",
+                "extra": {}
+            },
+            {
+                "description": "agent that formats outputs into a numbered list",
+                "framework": "llm",
+                "bind_to_node": "agent3",
+                "execution_type": "local",
+
+                "model": "gpt-4o",
+                "temperature": 0.5,
+                "task": "Format the given outputs into a numbered list",
+                "extra": {}
+            }
+        ]
+    }
+}

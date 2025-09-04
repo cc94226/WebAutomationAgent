@@ -1,0 +1,96 @@
+{
+    "version": 1,
+    "useCase":"WebTestAutomation",
+    "description":"This is a simple workflow that login to policy center.",
+    "agentWorkflow":
+    {
+        "type":"workflow",
+        "stateType":"StateGraph",
+        "stateSchema":"CustomState",
+        "nodes":["Login_async", "inference_agent","tool_agent","validator", "reflector", "node_exit_point", "agent_loop_decision", "tool_loop_decision", "validator_loop_desicion"],
+        "startingPoint":"Login_async",
+        "routes":[["Login_async", "inference_agent"],
+            ["inference_agent", ["agent_loop_decision"]],
+            ["tool_agent",["tool_loop_decision"]],
+            ["validator", ["validator_loop_desicion"]],
+            ["node_exit_point","END"]
+        ],
+        "compilationParameters":{"checkpointer":"postgres",
+                                "interrupt_after":[],
+                                  "interrupt_before":[]},
+        "agents": [
+            {
+                "description": "Agents that login to GW policy/claim center",
+                "framework": "custom",
+                "bind_to_node": "Login_async",
+                "function_name": "login_wta",
+                "execution_type": "local",
+                "extra": {}
+            },
+            {
+                "description": "Agents that aggregate multiple steps",
+                "framework": "custom",
+                "bind_to_node": "combine_multi_steps",
+                "function_name": "combine_multi_steps",
+                "execution_type": "local",
+                "extra": {}
+            },
+            {
+                "description": "Agents that aggregate search steps",
+                "framework": "custom",
+                "bind_to_node": "combine_search_steps",
+                "function_name": "combine_search_steps",
+                "execution_type": "local",
+                "extra": {}
+            },
+            {
+                "description": "Agents that login exec",
+                "framework": "custom",
+                "bind_to_node": "inference_agent",
+                "function_name": "call_inference_agent",
+                "execution_type": "local",
+                "extra": {}
+            },
+            {
+                "description": "Agents that call tool",
+                "framework": "custom",
+                "bind_to_node": "tool_agent",
+                "function_name": "call_tool_agent",
+                "execution_type": "local",
+                "extra": {}
+            },
+            {
+                "description": "Agents that call validator",
+                "framework": "custom",
+                "bind_to_node": "validator",
+                "function_name": "call_validator",
+                "execution_type": "local",
+                "extra": {}
+            },
+            {
+                "description": "Agents that update scratchpad",
+                "framework": "custom",
+                "bind_to_node": "update_scratchpad",
+                "function_name": "call_scratchpad",
+                "execution_type": "local",
+                "extra": {}
+            },
+            {
+                "description": "Agents that call reflector",
+                "framework": "custom",
+                "bind_to_node": "reflector",
+                "function_name": "call_reflector",
+                "execution_type": "local",
+                "extra": {}
+            },
+            {
+                "description": "WTA Case Gen Exit point",
+                "framework": "custom",
+                "bind_to_node": "node_exit_point",
+                "function_name": "node_exit_point",
+                "execution_type": "local",
+                "extra": {}
+            }
+        ]
+    }
+}

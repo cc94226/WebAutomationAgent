@@ -1,0 +1,28 @@
+{
+    "version": 1,
+    "useCase":"example",
+    "description":"This is a generic template for a example workflow.",
+    "agentWorkflow":
+    {
+        "type":"workflow",
+        "stateType":"StateGraph",
+        "stateSchema":"",
+        "nodes":["example"],
+        "startingPoint":"example",
+        "routes":[
+                ["example","END"]],
+
+        "compilationParameters":{"checkpointer":"postgres",
+                                 "interrupt_after":[],
+                                 "interrupt_before":[]},
+        "agents": [
+            {
+                "description": "Agents that login to GW policy/claim center",
+                "framework": "custom",
+                "bind_to_node": "example",
+                "function_name": "example_function",
+                "extra": {}
+            }
+        ]
+    }
+}

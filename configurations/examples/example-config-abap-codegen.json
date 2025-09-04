@@ -1,0 +1,89 @@
+{
+    "version": 1,
+    "useCase":"ABAPCodeGeneration",
+    "description":"This is a example implementation of a custom workflow for ABAP code generation.",
+    "agentWorkflow":
+    {
+        "type":"workflow",
+        "stateType":"StateGraph",
+        "stateSchema":"", 
+        "nodes":["abap_pseudo_code_loader","abap_code_writer","human_feedback","abap_code_generator", "output_formatter"],
+        "startingPoint":"abap_pseudo_code_loader",
+
+        "routes":[
+                ["abap_pseudo_code_loader","abap_code_writer"],
+                ["abap_code_writer","human_feedback"],
+                ["human_feedback",
+                    {"abap_code_generator":"If the feedback provided by the client needs some changes to the ABAP code",
+                     "output_formatter": "If the feedback provided by the client is satisfactory and no changes are needed to the ABAP code"}],
+                ["abap_code_generator","human_feedback"],
+                ["output_formatter","END"]],
+
+        "compilationParameters":{"checkpointer":"postgres", 
+                                 "interrupt_after":[],
+                                 "interrupt_before":["human_feedback"]},
+        "agents": [
+            {
+                "description":"ABAP pseudo code loader",
+                "framework": "custom",
+                "execution_type": "remote",
+                "bind_to_node": "abap_pseudo_code_loader",
+                                
+                "function_name": "abap_pseudo_code_loader",
+                "extra": {}
+ 
+            },
+            {
+                "description": "This agent generates ABAP code based on the provided TSD ABAP Requirements.",
+                "framework": "crewai-agent",
+                "execution_type": "remote",
+                "bind_to_node": "abap_code_writer",
+                "goal": "Develop and implement ABAP code based on the provided TSD ABAP Requirements",
+                "backstory": "As a Senior ABAP Code Developer, you have a high proficiency in developing calculates functional requirements into production ready ABAP code. You will ensure your developed code is production-level quality and meets the specified requirements.",
+                "llm": {"model":"gpt-4o", 
+                        "temperature":0.0},
+                "role": "Senior ABAP code developer",
+
+                "task": {"description":"You will be provided the TSD Requirements Extract from the client. As an expert in ABAP, you will implement a full ABAP Code solution for the provided TSD requirements in a production-ready setting. Ensure that the generated code is well-structured and is production-level quality. ABAP Code should include inline commentary where TSD requirements are implemented in addition to the ABAP Code implementation. Double check all TSD Requirements are captured in your created code using the reformatted TSD Requirements from the Senior Technical Specification Analyst.",
+                         "expected_output": "Production-ready ABAP code that captures all the functional criteria provided in the TSD Requirements. Only include the ABAP Code implementation."},
+                "allow_delegation": false,
+                "verbose": true
+            },
+            {
+                "description":"Extract human feedback from the client.",
+                "framework": "custom",
+                "execution_type": "remote",
+                "bind_to_node": "human_feedback",
+                                
+                "function_name": "human_feedback",
+                "extra": {}
+            },
+            {
+                "description": "This agent updates the ABAP code based on the client feedback.",
+                "framework": "crewai-agent",
+                "execution_type": "remote",
+                "bind_to_node": "abap_code_generator",
+                "goal": "Incorporate client feedback to refine and enhance ABAP code implementation based on the provided TSD ABAP Requirements.",
+                "backstory": "As a Senior ABAP Code Developer and Senior ABAP Consultant, you have significant expertise in interpreting and incorporating client feedback to develop production-ready ABAP code. You excel at understanding client requirements and ensuring your developed code meets these specifications to the highest standards. Your goal is to refine and enhance the ABAP code based on the detailed feedback provided by the client, ensuring that all issues are addressed and the code is reliable, maintainable, and aligned with the clients needs.",
+                "llm": {"model":"gpt-4o", 
+                        "temperature":0.0},
+                "role": "Senior ABAP Code Developer and Senior ABAP Consultant",
+
+                "task": {"description":"You will be provided the TSD Requirements Extract, the ABAP code solution provided to the client and client feedback. As an expert in ABAP, you will refine and enhance the ABAP code solution based on the provided TSD requirements and detailed client feedback to ensure it meetsproduction-level standards. Ensure that the updated code is well-structured, incorporates all feedback, and is of production-level quality. ABAP Code should include inline commentary where TSD requirements and client feedback are implemented. Double-check all TSD requirements and feedback points are captured in your updated code.",
+                         "expected_output": "Production-ready ABAP code that incorporates all functional criteria from the TSD Requirements and addresses all points from the client feedback. Include the ABAP Code implementation and a summary of the feedback the client provided.\nExample Output Format:\n ABAPCode: ##Updated ABAP code solution with inline commentary for each TSD Requirement captured and Client Feedback points captured.## \nClientFeedback: Summary of the feedback the client provided and approach how to update ABAP Code to address the feedback."},
+                "allow_delegation": false,
+                "verbose": true
+            },
+            {
+                "description": "agent that formats responses",
+                "framework": "llm",
+                "execution_type": "remote",
+                "bind_to_node": "output_formatter",
+                "model": "gpt-4o",
+                "temperature": 0.3,
+                "task": "Return just corrected ABAP code"
+            }
+
+        ]
+    }
+}
